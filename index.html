@@ -1,0 +1,328 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Soat</title>
+  <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&family=Share+Tech+Mono&display=swap" rel="stylesheet"/>
+  <style>
+    :root {
+      --bg: #0a0a0f;
+      --panel: #0f0f1a;
+      --glow: #00ffe7;
+      --glow2: #ff00aa;
+      --text: #e0f7f4;
+      --dim: #1a2a28;
+      --gold: #ffd700;
+      --hand-hour: #ffffff;
+      --hand-min: #00ffe7;
+      --hand-sec: #ff00aa;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      background: var(--bg);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      font-family: 'Share Tech Mono', monospace;
+      overflow: hidden;
+    }
+
+    /* Animated grid background */
+    body::before {
+      content: '';
+      position: fixed;
+      inset: 0;
+      background-image:
+        linear-gradient(rgba(0,255,231,0.03) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(0,255,231,0.03) 1px, transparent 1px);
+      background-size: 40px 40px;
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    .container {
+      position: relative;
+      z-index: 1;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 36px;
+    }
+
+    /* ── Analog clock ── */
+    .clock-face {
+      position: relative;
+      width: 300px;
+      height: 300px;
+    }
+
+    .clock-ring {
+      width: 300px;
+      height: 300px;
+      border-radius: 50%;
+      background: radial-gradient(circle at 38% 35%, #1a2535 0%, #090912 70%);
+      border: 2px solid rgba(0,255,231,0.25);
+      box-shadow:
+        0 0 0 1px rgba(0,255,231,0.08),
+        0 0 40px rgba(0,255,231,0.15),
+        inset 0 0 60px rgba(0,0,0,0.7);
+      position: relative;
+      overflow: hidden;
+    }
+
+    /* Outer glow ring pulse */
+    .clock-ring::before {
+      content: '';
+      position: absolute;
+      inset: -3px;
+      border-radius: 50%;
+      border: 2px solid transparent;
+      background: conic-gradient(from 0deg, var(--glow), var(--glow2), var(--glow), var(--glow2), var(--glow)) border-box;
+      -webkit-mask: linear-gradient(#fff 0 0) padding-box, linear-gradient(#fff 0 0);
+      -webkit-mask-composite: destination-out;
+      mask-composite: exclude;
+      opacity: 0.5;
+      animation: spin 8s linear infinite;
+    }
+
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    /* Hour markers */
+    .marker {
+      position: absolute;
+      width: 2px;
+      background: var(--glow);
+      top: 50%;
+      left: 50%;
+      transform-origin: 50% 0%;
+      opacity: 0.7;
+    }
+
+    .marker.major {
+      width: 3px;
+      height: 18px;
+      margin-left: -1.5px;
+      margin-top: -140px;
+      background: var(--gold);
+      opacity: 1;
+    }
+
+    .marker.minor {
+      width: 1px;
+      height: 10px;
+      margin-left: -0.5px;
+      margin-top: -140px;
+      opacity: 0.3;
+    }
+
+    /* Center dot */
+    .center-dot {
+      position: absolute;
+      width: 14px;
+      height: 14px;
+      background: var(--glow);
+      border-radius: 50%;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      z-index: 10;
+      box-shadow: 0 0 12px var(--glow), 0 0 4px #fff;
+    }
+
+    /* Hands */
+    .hand {
+      position: absolute;
+      bottom: 50%;
+      left: 50%;
+      transform-origin: 50% 100%;
+      border-radius: 4px 4px 2px 2px;
+    }
+
+    .hand-hour {
+      width: 5px;
+      height: 90px;
+      margin-left: -2.5px;
+      background: linear-gradient(to top, transparent 0%, var(--hand-hour) 100%);
+      box-shadow: 0 0 8px rgba(255,255,255,0.5);
+    }
+
+    .hand-min {
+      width: 3px;
+      height: 120px;
+      margin-left: -1.5px;
+      background: linear-gradient(to top, transparent 0%, var(--hand-min) 100%);
+      box-shadow: 0 0 10px var(--hand-min);
+    }
+
+    .hand-sec {
+      width: 2px;
+      height: 130px;
+      margin-left: -1px;
+      background: linear-gradient(to top, rgba(255,0,170,0.3) 0%, var(--hand-sec) 100%);
+      box-shadow: 0 0 12px var(--hand-sec);
+    }
+
+    /* Counterweight for seconds */
+    .hand-sec::after {
+      content: '';
+      position: absolute;
+      bottom: -20px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 2px;
+      height: 20px;
+      background: var(--hand-sec);
+      opacity: 0.5;
+    }
+
+    /* ── Digital clock ── */
+    .digital {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .digital-time {
+      font-family: 'Orbitron', monospace;
+      font-size: 3.8rem;
+      font-weight: 900;
+      letter-spacing: 0.1em;
+      color: var(--glow);
+      text-shadow: 0 0 20px var(--glow), 0 0 60px rgba(0,255,231,0.4);
+      position: relative;
+    }
+
+    .digital-time span.colon {
+      animation: blink 1s step-end infinite;
+      opacity: 1;
+    }
+
+    @keyframes blink {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.15; }
+    }
+
+    .digital-date {
+      font-size: 0.95rem;
+      color: rgba(0,255,231,0.5);
+      letter-spacing: 0.2em;
+      text-transform: uppercase;
+    }
+
+    .digital-day {
+      font-family: 'Orbitron', monospace;
+      font-size: 0.75rem;
+      font-weight: 700;
+      color: var(--glow2);
+      letter-spacing: 0.3em;
+      text-shadow: 0 0 10px var(--glow2);
+    }
+
+    /* ── Scanline overlay ── */
+    .scanlines {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      background: repeating-linear-gradient(
+        0deg,
+        transparent,
+        transparent 2px,
+        rgba(0,0,0,0.05) 2px,
+        rgba(0,0,0,0.05) 4px
+      );
+      z-index: 100;
+    }
+
+    /* Smooth second-hand movement */
+    .hand { transition: transform 0.05s ease; }
+    .hand-sec { transition: transform 0.1s cubic-bezier(0.4, 2.5, 0.6, 1); }
+  </style>
+</head>
+<body>
+  <div class="scanlines"></div>
+
+  <div class="container">
+    <!-- Analog -->
+    <div class="clock-face">
+      <div class="clock-ring" id="clockRing">
+        <!-- Markers injected by JS -->
+        <div class="center-dot"></div>
+        <div class="hand hand-hour" id="hourHand"></div>
+        <div class="hand hand-min"  id="minHand"></div>
+        <div class="hand hand-sec"  id="secHand"></div>
+      </div>
+    </div>
+
+    <!-- Digital -->
+    <div class="digital">
+      <div class="digital-time">
+        <span id="dHour">00</span><span class="colon">:</span><span id="dMin">00</span><span class="colon">:</span><span id="dSec">00</span>
+      </div>
+      <div class="digital-date" id="dDate">-- --- ----</div>
+      <div class="digital-day"  id="dDay">-------</div>
+    </div>
+  </div>
+
+  <script>
+    // ── Build markers ──
+    const ring = document.getElementById('clockRing');
+    for (let i = 0; i < 60; i++) {
+      const m = document.createElement('div');
+      const isMajor = i % 5 === 0;
+      m.className = 'marker ' + (isMajor ? 'major' : 'minor');
+      const angle = i * 6; // 360/60
+      m.style.transform = `rotate(${angle}deg)`;
+      ring.appendChild(m);
+    }
+
+    // ── Update clock ──
+    const hourHand = document.getElementById('hourHand');
+    const minHand  = document.getElementById('minHand');
+    const secHand  = document.getElementById('secHand');
+    const dHour    = document.getElementById('dHour');
+    const dMin     = document.getElementById('dMin');
+    const dSec     = document.getElementById('dSec');
+    const dDate    = document.getElementById('dDate');
+    const dDay     = document.getElementById('dDay');
+
+    const days = ['Yakshanba','Dushanba','Seshanba','Chorshanba','Payshanba','Juma','Shanba'];
+    const months = ['Yanvar','Fevral','Mart','Aprel','May','Iyun','Iyul','Avgust','Sentyabr','Oktyabr','Noyabr','Dekabr'];
+
+    function pad(n) { return String(n).padStart(2, '0'); }
+
+    function tick() {
+      const now = new Date();
+      const h = now.getHours();
+      const m = now.getMinutes();
+      const s = now.getSeconds();
+      const ms = now.getMilliseconds();
+
+      // Smooth angles
+      const secDeg  = (s + ms / 1000) * 6;
+      const minDeg  = (m + s / 60) * 6;
+      const hourDeg = ((h % 12) + m / 60) * 30;
+
+      secHand.style.transform  = `rotate(${secDeg}deg)`;
+      minHand.style.transform  = `rotate(${minDeg}deg)`;
+      hourHand.style.transform = `rotate(${hourDeg}deg)`;
+
+      // Digital
+      dHour.textContent = pad(h);
+      dMin.textContent  = pad(m);
+      dSec.textContent  = pad(s);
+
+      dDate.textContent = `${pad(now.getDate())} ${months[now.getMonth()]} ${now.getFullYear()}`;
+      dDay.textContent  = days[now.getDay()];
+    }
+
+    tick();
+    setInterval(tick, 50); // ~20fps for smooth seconds
+  </script>
+</body>
+</html>
